@@ -3,8 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>4D Shape Maker</title>
+    <title>4D Shaper</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         body {
@@ -76,19 +79,19 @@
             <div class="space-y-6 text-lg bg-gray-800 p-8 rounded-xl shadow-2xl border border-gray-700">
                 <div>
                     <h2 class="text-2xl font-semibold text-indigo-400 mb-2">Welcome to the 4D Shaper!</h2>
-                    <p>This tool lets you construct and visualize shapes in 3, 4, and 5 dimensions. Here's how to get started:</p>
+                    <p>This tool lets you construct and visualize shapes in 2, 3, 4, 5, and 6 dimensions. Here's how to get started:</p>
                 </div>
                 <div>
                     <h3 class="text-xl font-semibold text-indigo-400 mb-2">Step 1: Choose Dimensions</h3>
-                    <p>Select whether you want to create a 3D, 4D, or 5D object. This determines the complexity of the final shape.</p>
+                    <p>Select the number of dimensions you want your object to exist in. This determines the complexity of the final shape.</p>
                 </div>
                 <div>
                     <h3 class="text-xl font-semibold text-indigo-400 mb-2">Step 2: Define the Base Face</h3>
-                    <p>Choose the number of vertices for the base face. This will generate a shape based on the Platonic solids and their higher-dimensional analogues (regular polytopes).</p>
+                    <p>Choose the number of points for the base face. The options are limited to 3, 4, or 5, as there are no Platonic solids with more than 5 faces in higher dimensions.</p>
                     <ul class="list-disc list-inside mt-2 pl-4">
-                        <li><strong>3 Points:</strong> Creates a Tetrahedron (3D) or its analogue (a Simplex).</li>
-                        <li><strong>4 Points:</strong> Creates a Cube (3D) or its analogue (a Hypercube).</li>
-                        <li><strong>5 Points:</strong> Creates a Dodecahedron (3D) or a Pentagonal Hyperprism (4D/5D).</li>
+                        <li><strong>3 Points:</strong> Creates a Simplex (e.g., Triangle, Tetrahedron, 5-cell, etc.).</li>
+                        <li><strong>4 Points:</strong> Creates a Hypercube (e.g., Square, Cube, Tesseract, etc.).</li>
+                        <li><strong>5 Points:</strong> Creates a Dodecahedron (3D) or the 120-cell (4D). This option is not available for 6D.</li>
                     </ul>
                 </div>
                  <div>
@@ -96,7 +99,7 @@
                     <p>Once you've defined your shape, it will appear in the viewer.
                         <ul class="list-disc list-inside mt-2 pl-4">
                             <li><strong>Rotate in 3D:</strong> Click and drag your mouse on the shape.</li>
-                            <li><strong>Rotate in 4D/5D:</strong> If you've made a 4D or 5D shape, one or two sliders will appear below. Use them to rotate the shape through the higher dimensions (w and v axes).</li>
+                            <li><strong>Rotate in 4D/5D/6D:</strong> If you've made a shape in these dimensions, sliders will appear to allow you to rotate the shape through the higher dimensions (w, v and u axes).</li>
                         </ul>
                     </p>
                 </div>
@@ -115,14 +118,16 @@
                     <div class="step-card">
                         <label for="dimension" class="block text-xl font-semibold mb-2 text-indigo-400">Step 1: Dimensions</label>
                         <select id="dimension" class="w-full bg-gray-700 border border-gray-600 rounded-lg p-3 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <option value="2">2D</option>
                             <option value="3">3D</option>
                             <option value="4" selected>4D</option>
                             <option value="5">5D</option>
+                            <option value="6">6D</option>
                         </select>
                     </div>
                     <div class="step-card">
                         <label for="face-points" class="block text-xl font-semibold mb-2 text-indigo-400">Step 2: Base Face Type</label>
-                        <input type="range" id="face-points" min="3" max="10" value="4" class="w-full">
+                        <input type="range" id="face-points" min="3" max="5" value="4" class="w-full">
                         <div class="text-center text-gray-400 mt-2"><span id="face-points-value">4</span> points</div>
                     </div>
                     <!-- New Shape Info Card -->
@@ -139,14 +144,18 @@
                 <!-- Canvas and Sliders -->
                 <div class="lg:col-span-2 flex flex-col items-center">
                     <div id="canvas-container" class="w-full h-[400px] md:h-[600px] bg-gray-900 rounded-xl border-2 border-gray-700 shadow-2xl cursor-grab active:cursor-grabbing"></div>
-                     <div id="sliders-container" class="w-full max-w-lg mt-6 space-y-4">
+                    <div id="sliders-container" class="w-full max-w-lg mt-6 space-y-4">
                         <div id="slider-4d-container" class="hidden">
-                             <label for="w-rotation" class="block text-lg font-medium text-gray-300">4D Rotation (W-axis)</label>
-                             <input type="range" id="w-rotation" min="-180" max="180" value="0" class="w-full">
+                            <label for="w-rotation" class="block text-lg font-medium text-gray-300">4D Rotation (W-axis)</label>
+                            <input type="range" id="w-rotation" min="-180" max="180" value="0" class="w-full">
                         </div>
                         <div id="slider-5d-container" class="hidden">
                             <label for="v-rotation" class="block text-lg font-medium text-gray-300">5D Rotation (V-axis)</label>
-                             <input type="range" id="v-rotation" min="-180" max="180" value="0" class="w-full">
+                            <input type="range" id="v-rotation" min="-180" max="180" value="0" class="w-full">
+                        </div>
+                        <div id="slider-6d-container" class="hidden">
+                            <label for="u-rotation" class="block text-lg font-medium text-gray-300">6D Rotation (U-axis)</label>
+                            <input type="range" id="u-rotation" min="-180" max="180" value="0" class="w-full">
                         </div>
                     </div>
                 </div>
@@ -168,7 +177,8 @@
         // --- Three.js Scene Setup ---
         let scene, camera, renderer, shapeGroup;
         let isMouseDown = false, previousMousePosition = { x: 0, y: 0 };
-
+        const phi = (1 + Math.sqrt(5)) / 2; // Golden ratio
+        
         function initThreeJS() {
             const container = document.getElementById('canvas-container');
             if (renderer) { onWindowResize(); return; }
@@ -218,6 +228,54 @@
         
         // --- Shape Generation Logic ---
 
+        // Helper function to generate permutations
+        const permutations = (arr) => {
+            if (arr.length <= 1) return [arr];
+            const results = [];
+            const first = arr[0];
+            const rest = permutations(arr.slice(1));
+            for (let p of rest) {
+                for (let i = 0; i <= p.length; i++) {
+                    results.push([...p.slice(0, i), first, ...p.slice(i)]);
+                }
+            }
+            return results;
+        };
+
+        // Helper to check for duplicate vertices
+        const isDuplicate = (arr, val) => arr.some(v => v.every((v_i, i) => Math.abs(v_i - val[i]) < 1e-6));
+
+        // Helper to generate all sign combinations
+        const signCombinations = (num) => {
+            const combinations = [];
+            for (let i = 0; i < Math.pow(2, num); i++) {
+                const temp = [];
+                for (let j = 0; j < num; j++) {
+                    temp.push((i >> j) & 1 ? 1 : -1);
+                }
+                combinations.push(temp);
+            }
+            return combinations;
+        };
+        
+        // Creates an N-dimensional simplex
+        function generateSimplex(dimension) {
+            let vertices = [new Array(dimension).fill(0)];
+            for (let i = 0; i < dimension; i++) {
+                let basisVector = new Array(dimension).fill(0);
+                basisVector[i] = 1.5;
+                vertices.push(basisVector);
+            }
+            let edges = [];
+            for (let i = 0; i < vertices.length; i++) {
+                for (let j = i + 1; j < vertices.length; j++) {
+                    edges.push([i, j]);
+                }
+            }
+            return { vertices, edges };
+        }
+
+        // Creates an N-dimensional hypercube
         function generateHypercube(dimension) {
             const numVertices = 1 << dimension;
             let vertices = [];
@@ -226,7 +284,6 @@
                 for (let j = 0; j < dimension; j++) {
                     vertex.push((i >> j) & 1 ? 1 : -1);
                 }
-                while (vertex.length < 5) vertex.push(0);
                 vertices.push(vertex);
             }
             let edges = [];
@@ -241,104 +298,108 @@
             return { vertices, edges };
         }
         
-        function generateSimplex(dimension) {
-            let vertices = [];
-            // Start with an equilateral triangle in XY plane for a good base
-            if (dimension >= 2) {
-                vertices.push([1, 0, 0, 0, 0]);
-                vertices.push([-0.5, Math.sqrt(3)/2, 0, 0, 0]);
-                vertices.push([-0.5, -Math.sqrt(3)/2, 0, 0, 0]);
-            } else { // Fallback for 1D
-                 vertices.push([1,0,0,0,0]); vertices.push([-1,0,0,0,0]);
-            }
-            // Add points along new axes to create higher dimensions
-            for (let d = 3; d <= dimension; d++) {
-                let newPoint = new Array(5).fill(0);
-                newPoint[d-1] = 1.5; // Place new point along the next axis
-                vertices.push(newPoint);
-            }
-            // For a true N-Simplex, we need N+1 vertices.
-            // The logic above creates a base and adds points. Let's simplify.
-            // A simple, visually clear simplex (not perfectly regular, but good for visualization)
-            vertices = [new Array(5).fill(0)]; // Start with origin
-            for(let i = 0; i < dimension; i++) {
-                let basisVector = new Array(5).fill(0);
-                basisVector[i] = 1.5; // Use a larger value for better separation
-                vertices.push(basisVector);
-            }
-
-            let edges = [];
-            for (let i = 0; i < vertices.length; i++) {
-                for (let j = i + 1; j < vertices.length; j++) {
-                    edges.push([i, j]);
-                }
-            }
-            return { vertices, edges };
-        }
-        
+        // Creates a 3D Dodecahedron
         function generateDodecahedron() {
-            const p = (1 + Math.sqrt(5)) / 2; // phi
-            const q = 1 / p;
+            const p = phi;
+            const ip = 1 / p;
             let vertices = [];
-            for (let i of [-1, 1]) {
-                for (let j of [-1, 1]) {
-                    vertices.push([0, q*i, p*j, 0, 0]);
-                    vertices.push([q*i, p*j, 0, 0, 0]);
-                    vertices.push([p*j, 0, q*i, 0, 0]);
-                    for (let k of [-1, 1]) {
-                        vertices.push([i, j, k, 0, 0]);
+            
+            // 8 vertices of a cube
+            for (let x of [-1, 1]) {
+                for (let y of [-1, 1]) {
+                    for (let z of [-1, 1]) {
+                        vertices.push([x, y, z]);
                     }
                 }
             }
-            // Edges connect vertices with distance 2*q
+            // 12 vertices on the other axes
+            for (let i of [-p, p]) {
+                for (let j of [-ip, ip]) {
+                    vertices.push([0, i, j]);
+                    vertices.push([j, 0, i]);
+                    vertices.push([i, j, 0]);
+                }
+            }
             let edges = [];
+            const edgeLengthSq = (2 * ip)**2;
             for(let i = 0; i < vertices.length; i++) {
                 for(let j = i + 1; j < vertices.length; j++) {
                     let distSq = 0;
                     for(let k = 0; k < 3; k++) {
                         distSq += (vertices[i][k] - vertices[j][k])**2;
                     }
-                    if (Math.abs(distSq - (2*q)**2) < 0.01) {
+                    if (Math.abs(distSq - edgeLengthSq) < 1e-6) { 
+                        edges.push([i, j]);
+                    }
+                }
+            }
+            return { vertices, edges };
+        }
+        
+        // Creates the 4D 120-cell
+        function generate120Cell() {
+            const p = phi;
+            const ip = 1 / p;
+            let vertices = [];
+
+            // Vertices of form (±2, ±2, 0, 0) and permutations
+            let c1 = [2, 2, 0, 0];
+            permutations(c1).forEach(p => {
+                for(let s of signCombinations(4)) {
+                    let v = [p[0]*s[0], p[1]*s[1], p[2]*s[2], p[3]*s[3]];
+                    if (!isDuplicate(vertices, v)) vertices.push(v);
+                }
+            });
+
+            // Vertices of form (±p, ±p, ±p, 1) and permutations
+            let c2 = [p, p, p, 1];
+            permutations(c2).forEach(p => {
+                for(let s of signCombinations(4)) {
+                    let v = [p[0]*s[0], p[1]*s[1], p[2]*s[2], p[3]*s[3]];
+                    if (!isDuplicate(vertices, v)) vertices.push(v);
+                }
+            });
+
+            // Vertices of form (±p^2, ±p, ±ip, 0) and permutations
+            let c3 = [p*p, p, ip, 0];
+            permutations(c3).forEach(p => {
+                for(let s of signCombinations(4)) {
+                    let v = [p[0]*s[0], p[1]*s[1], p[2]*s[2], p[3]*s[3]];
+                    if (!isDuplicate(vertices, v)) vertices.push(v);
+                }
+            });
+
+            let edges = [];
+            const edgeLengthSq = (2 / p)**2;
+            for(let i = 0; i < vertices.length; i++) {
+                for(let j = i + 1; j < vertices.length; j++) {
+                    let distSq = 0;
+                    for(let k = 0; k < 4; k++) {
+                        distSq += (vertices[i][k] - vertices[j][k])**2;
+                    }
+                    if (Math.abs(distSq - edgeLengthSq) < 1e-6) {
                         edges.push([i,j]);
                     }
                 }
             }
             return { vertices, edges };
         }
-
-        function generateHyperprism(dimension, facePoints) {
-            let vertices = [], edges = [];
-            const angleStep = (2 * Math.PI) / facePoints;
-            const numHypercubeVertices = 1 << (dimension - 2);
-            for (let i = 0; i < numHypercubeVertices; i++) {
-                for (let j = 0; j < facePoints; j++) {
-                    const angle = j * angleStep;
-                    let vertex = [Math.cos(angle), Math.sin(angle)];
-                    for (let k = 0; k < dimension - 2; k++) {
-                        vertex.push((i >> k) & 1 ? 1 : -1);
-                    }
-                    while (vertex.length < 5) vertex.push(0);
-                    vertices.push(vertex);
-                }
-            }
-            for (let i = 0; i < numHypercubeVertices; i++) {
-                for (let j = 0; j < facePoints; j++) {
-                    edges.push([i * facePoints + j, i * facePoints + (j + 1) % facePoints]);
-                }
-            }
-            for (let i = 0; i < numHypercubeVertices; i++) {
-                for (let j = i + 1; j < numHypercubeVertices; j++) {
-                    let diff = i ^ j;
-                    if ((diff & (diff - 1)) === 0) {
-                        for (let k = 0; k < facePoints; k++) {
-                            edges.push([i * facePoints + k, j * facePoints + k]);
-                        }
-                    }
-                }
-            }
-            return { vertices, edges };
+        
+        // This function is for 2D shapes
+        function generatePolygon(points) {
+             let vertices = [];
+             let edges = [];
+             for (let i = 0; i < points; i++) {
+                let angle = (i / points) * Math.PI * 2;
+                vertices.push([Math.cos(angle), Math.sin(angle)]);
+             }
+             for (let i = 0; i < points; i++) {
+                edges.push([i, (i + 1) % points]);
+             }
+             return { vertices, edges };
         }
 
+        // This function updates the shape based on controls and draws it
         function updateAndDrawShape() {
             if (!shapeGroup) return;
             while (shapeGroup.children.length > 0) { shapeGroup.remove(shapeGroup.children[0]); }
@@ -346,12 +407,26 @@
             const dimension = parseInt(document.getElementById('dimension').value);
             const facePoints = parseInt(document.getElementById('face-points').value);
             
-            let shapeData;
-            switch (facePoints) {
-                case 3: shapeData = generateSimplex(dimension); break;
-                case 4: shapeData = generateHypercube(dimension); break;
-                case 5: shapeData = (dimension === 3) ? generateDodecahedron() : generateHyperprism(dimension, facePoints); break;
-                default: shapeData = generateHyperprism(dimension, facePoints); break;
+            let shapeData = { vertices: [], edges: [] };
+            
+            if (dimension === 2) {
+                shapeData = generatePolygon(facePoints);
+            } else if (dimension === 3) {
+                if (facePoints === 3) shapeData = generateSimplex(3);
+                else if (facePoints === 4) shapeData = generateHypercube(3);
+                else if (facePoints === 5) shapeData = generateDodecahedron();
+            } else if (dimension === 4) {
+                if (facePoints === 3) shapeData = generateSimplex(4);
+                else if (facePoints === 4) shapeData = generateHypercube(4);
+                else if (facePoints === 5) shapeData = generate120Cell();
+            } else if (dimension === 5) {
+                if (facePoints === 3) shapeData = generateSimplex(5);
+                else if (facePoints === 4) shapeData = generateHypercube(5);
+                else if (facePoints === 5) shapeData = { vertices: [], edges: [] }; // No 5-point Platonic solid in 5D
+            } else if (dimension === 6) {
+                if (facePoints === 3) shapeData = generateSimplex(6);
+                else if (facePoints === 4) shapeData = generateHypercube(6);
+                else shapeData = { vertices: [], edges: [] }; // No 5-point Platonic solid in 6D
             }
 
             const { vertices, edges } = shapeData;
@@ -360,32 +435,62 @@
 
             const wAngle = THREE.MathUtils.degToRad(document.getElementById('w-rotation').value);
             const vAngle = THREE.MathUtils.degToRad(document.getElementById('v-rotation').value);
+            const uAngle = THREE.MathUtils.degToRad(document.getElementById('u-rotation').value);
+
+
+            // Dynamic scaling based on the largest coordinate to make the shape fit the view
+            let maxCoord = 0;
+            vertices.forEach(v => {
+                v.forEach(c => {
+                    maxCoord = Math.max(maxCoord, Math.abs(c));
+                });
+            });
+            const scaleFactor = maxCoord > 0 ? 2.0 / maxCoord : 1.0;
 
             let projectedVertices = vertices.map(v => {
-                let [x, y, z, w, p] = v;
-                if (dimension === 5) {
-                    [x, p] = [Math.sin(vAngle) * p + Math.cos(vAngle) * x, Math.cos(vAngle) * p - Math.sin(vAngle) * x];
-                }
-                if (dimension >= 4) {
-                    [x, w] = [Math.sin(wAngle) * w + Math.cos(wAngle) * x, Math.cos(wAngle) * w - Math.sin(wAngle) * x];
-                }
-                
-                const distance = 4;
-                let scale = 1.0; // Base scale, adjusted by perspective
-                
-                if (dimension >= 4) scale /= (distance - w);
-                if (dimension >= 5) scale /= (distance - p);
-                
-                // Global scale adjustment to make all shapes larger and more consistent
-                const globalScale = 2.5;
+                // Pad vertices with zeros to 6 dimensions for rotation logic
+                while (v.length < 6) v.push(0);
 
-                return new THREE.Vector3(x * scale * globalScale, y * scale * globalScale, z * scale * globalScale);
+                let [x, y, z, w, p, u] = v;
+                
+                // 6D rotation (x-u plane)
+                if (dimension >= 6) {
+                    const temp = x * Math.cos(uAngle) - u * Math.sin(uAngle);
+                    u = x * Math.sin(uAngle) + u * Math.cos(uAngle);
+                    x = temp;
+                }
+                
+                // 5D rotation (x-p plane)
+                if (dimension >= 5) {
+                    const temp = x * Math.cos(vAngle) - p * Math.sin(vAngle);
+                    p = x * Math.sin(vAngle) + p * Math.cos(vAngle);
+                    x = temp;
+                }
+
+                // 4D rotation (x-w plane)
+                if (dimension >= 4) {
+                    const temp = x * Math.cos(wAngle) - w * Math.sin(wAngle);
+                    w = x * Math.sin(wAngle) + w * Math.cos(wAngle);
+                    x = temp;
+                }
+
+                // Apply perspective projection for higher dimensions
+                const distance = 4;
+                let perspectiveScale = 1.0;
+                if (dimension > 5) perspectiveScale /= (distance - u);
+                if (dimension > 4) perspectiveScale /= (distance - p);
+                if (dimension > 3) perspectiveScale /= (distance - w);
+                
+                // Final 3D position
+                return new THREE.Vector3(x * perspectiveScale, y * perspectiveScale, z * perspectiveScale);
             });
 
             const material = new THREE.LineBasicMaterial({ color: 0x818cf8, linewidth: 2 });
             edges.forEach(edge => {
                 const geometry = new THREE.BufferGeometry().setFromPoints([projectedVertices[edge[0]], projectedVertices[edge[1]]]);
-                shapeGroup.add(new THREE.Line(geometry, material));
+                const line = new THREE.Line(geometry, material);
+                line.scale.set(scaleFactor, scaleFactor, scaleFactor);
+                shapeGroup.add(line);
             });
 
             const vertexMaterial = new THREE.MeshBasicMaterial({ color: 0xe5e7eb });
@@ -393,22 +498,38 @@
             projectedVertices.forEach(vertex => {
                 const sphere = new THREE.Mesh(vertexGeometry, vertexMaterial);
                 sphere.position.copy(vertex);
+                // Scale the sphere to match the wireframe
+                sphere.scale.set(scaleFactor, scaleFactor, scaleFactor);
                 shapeGroup.add(sphere);
             });
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            const controls = ['dimension', 'face-points', 'w-rotation', 'v-rotation'];
+            const controls = ['dimension', 'face-points', 'w-rotation', 'v-rotation', 'u-rotation'];
             controls.forEach(id => document.getElementById(id)?.addEventListener('input', setupUI));
             setupUI();
+            showScreen('home-screen');
         });
 
         function setupUI() {
             const dimension = parseInt(document.getElementById('dimension').value);
-            const facePoints = parseInt(document.getElementById('face-points').value);
+            const facePointsInput = document.getElementById('face-points');
+            const facePointsValue = parseInt(facePointsInput.value);
+
+            // Dynamically adjust max points for higher dimensions
+            if (dimension >= 5) {
+                facePointsInput.max = 4;
+                if (facePointsValue > 4) {
+                    facePointsInput.value = 4;
+                }
+            } else {
+                facePointsInput.max = 5;
+            }
+
             document.getElementById('slider-4d-container').style.display = dimension >= 4 ? 'block' : 'none';
-            document.getElementById('slider-5d-container').style.display = dimension === 5 ? 'block' : 'none';
-            document.getElementById('face-points-value').textContent = facePoints;
+            document.getElementById('slider-5d-container').style.display = dimension >= 5 ? 'block' : 'none';
+            document.getElementById('slider-6d-container').style.display = dimension >= 6 ? 'block' : 'none';
+            document.getElementById('face-points-value').textContent = facePointsInput.value;
             updateAndDrawShape();
         }
     </script>
